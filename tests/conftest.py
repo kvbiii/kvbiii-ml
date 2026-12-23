@@ -208,7 +208,9 @@ def logistic_regression_estimator(test_settings: TestSettings) -> LogisticRegres
     Returns:
         LogisticRegression: Configured estimator with reproducible random state.
     """
-    return LogisticRegression(max_iter=200, random_state=test_settings.SEED, solver="liblinear")
+    return LogisticRegression(
+        C=1.0, max_iter=200, random_state=test_settings.SEED, solver="liblinear"
+    )
 
 
 @pytest.fixture
