@@ -569,6 +569,28 @@ def test_randomsearchcv_baseline_is_not_clamped_when_scored_directly(
         raise AssertionError()
 
 
+@pytest.mark.parametrize("snap", [True, False])
+def test_randomsearchcv_baseline_omits_deprecated_placeholder_defaults(
+    snap, logistic_regression_estimator, hyperparam_cv_trainer
+):
+    """Tests scikit-learn's "deprecated" placeholder is not treated as a parameter value.
+
+    Args:
+        snap (bool): Whether baseline values are clamped into the grid.
+        logistic_regression_estimator (LogisticRegression): Estimator to put the placeholder on.
+        hyperparam_cv_trainer (CrossValidationTrainer): Configured CV trainer.
+
+    Asserts:
+        - The placeholder parameter is left out of the baseline
+    """
+    tuner = RandomSearchCV(cross_validator=hyperparam_cv_trainer, n_trials=1, seed=17)
+    tuner.params_grid = {"C": ("float", [0.01, 0.5], {"log": True})}
+    logistic_regression_estimator.set_params(C="deprecated")
+
+    if tuner._baseline_params(logistic_regression_estimator, snap=snap) != {}:
+        raise AssertionError()
+
+
 def test_randomsearchcv_required_margin_is_the_paired_standard_error():
     """Tests the guard margin is one standard error of the paired per-fold differences.
 

@@ -40,6 +40,7 @@ ROW_SCALED_PARAM_NAMES = (
     "min_data_per_group",
 )
 NUMERIC_PARAM_TYPES = ("int", "float")
+DEPRECATED_PLACEHOLDER = "deprecated"
 BASELINE_LABEL = "baseline"
 TUNED_LABEL = "tuned"
 BYTES_PER_GB = float(1024**3)
@@ -532,8 +533,9 @@ class RandomSearchCV:
     def _baseline_params(self, estimator: Estimator, *, snap: bool = True) -> dict[str, Any]:
         """Build the estimator's own parameters for every grid entry it exposes.
 
-        Parameters the estimator does not expose through get_params are omitted so the
-        library default applies rather than an invented value.
+        Parameters the estimator does not expose through get_params, or reports as
+        scikit-learn's "deprecated" placeholder, are omitted so the library default
+        applies rather than an invented value.
 
         Notes:
         - snap: Whether values are clamped into the grid. Required to enqueue the baseline as a
@@ -553,7 +555,7 @@ class RandomSearchCV:
             param_type, values, options = self._unpack_spec(spec)
             if param_type == "constant":
                 baseline[name] = values[0]
-            elif current.get(name) is not None:
+            elif current.get(name) is not None and current[name] != DEPRECATED_PLACEHOLDER:
                 value = (
                     self._snap_to_space(param_type, values, options, current[name])
                     if snap
